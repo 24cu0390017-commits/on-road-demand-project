@@ -1,0 +1,85 @@
+import random
+import folium
+
+# -------------------------------
+# OTP GENERATION & VERIFICATION
+# -------------------------------
+def generate_otp():
+    return str(random.randint(100000, 999999))
+
+def verify_otp(user_input, actual_otp):
+    if user_input == actual_otp:
+        print("✅ OTP Verified! Request confirmed.")
+        return True
+    else:
+        print("❌ Invalid OTP. Request denied.")
+        return False
+
+# -------------------------------
+# VEHICLE DATA SIMULATION
+# -------------------------------
+vehicles = [
+    {"id": "V001", "lat": 12.845, "lon": 80.152, "problem": "Flat Tire", "status": "Waiting"},
+    {"id": "V002", "lat": 12.850, "lon": 80.160, "problem": "Engine Failure", "status": "Assigned"},
+    {"id": "V003", "lat": 12.860, "lon": 80.170, "problem": "Battery Dead", "status": "Completed"},
+]
+
+# -------------------------------
+# ADMIN DASHBOARD (MAP GENERATION)
+# -------------------------------
+def generate_admin_dashboard(vehicles):
+    # Center map around first vehicle
+    map_center = [vehicles[0]["lat"], vehicles[0]["lon"]]
+    vehicle_map = folium.Map(location=map_center, zoom_start=14)
+
+    # Add markers for each vehicle
+    for v in vehicles:
+        folium.Marker(
+            location=[v["lat"], v["lon"]],
+            popup=f"Vehicle {v['id']} - {v['problem']} ({v['status']})",
+            icon=folium.Icon(color="red" if v["status"] == "Waiting" else "green", icon="car")
+        ).add_to(vehicle_map)
+
+    # Save map
+    vehicle_map.save("admin_dashboard.html")
+    print("📍 Admin Dashboard generated: admin_dashboard.html")
+    print("🚗 Total vehicles requesting assistance:", len(vehicles))
+
+# -------------------------------
+# MAIN WORKFLOW
+# -------------------------------
+def main():
+    print("=== Breakdown Assistance System ===")
+
+    # Step 1: User requests help → Generate OTP
+    otp = generate_otp()
+    print(f"Generated OTP for user: {otp}")
+
+    # Step 2: Simulate user entering OTP
+    user_input = input("Enter the OTP you received: ")
+
+    # Step 3: Verify OTP
+    if verify_otp(user_input, otp):
+        # Step 4: User selects problem type
+        print("\nSelect problem type:")
+        problem_types = ["Flat Tire", "Engine Failure", "Battery Dead", "Fuel Empty", "Overheating", "Electrical Issue", "Accident"]
+        for i, p in enumerate(problem_types, 1):
+            print(f"{i}. {p}")
+
+        choice = int(input("Enter choice number: "))
+        selected_problem = problem_types[choice - 1]
+
+        # Add new vehicle request with problem type
+        new_vehicle = {"id": "V004", "lat": 12.870, "lon": 80.180, "problem": selected_problem, "status": "Waiting"}
+        vehicles.append(new_vehicle)
+
+        # Step 5: Admin dashboard shows vehicles
+        generate_admin_dashboard(vehicles)
+        print(f"✅ New request added: Vehicle {new_vehicle['id']} - {new_vehicle['problem']}")
+        print("✅ Admin can now dispatch service providers.")
+    else:
+        print("❌ Request not confirmed. No dispatch.")
+
+# Run the system
+if __name__ == "__main__":
+    main()
